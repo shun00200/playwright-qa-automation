@@ -1,0 +1,44 @@
+name: Playwright E2E
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22.22.3'
+      - run: npm run check:public
+      - run: node tools/ci-task.mjs install
+      - run: node tools/ci-task.mjs unit
+      - name: Fetch pinned application
+        run: npm run target:fetch
+      - name: Install and build application
+        run: npm run target:prepare
+      - run: npm run playwright:install -- --with-deps
+      - name: Run all eight browser cases
+        run: npm run test:e2e
+      - name: Upload allowlisted summary
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: e2e-summary
+          path: artifacts/public/test-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+          include-hidden-files: false

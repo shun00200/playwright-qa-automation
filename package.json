@@ -1,0 +1,26 @@
+{
+  "name": "playwright-qa-automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "target:fetch": "node scripts/target.mjs fetch",
+    "target:prepare": "node scripts/target.mjs prepare",
+    "target:build": "node scripts/target.mjs build",
+    "pretest:e2e": "npm run target:build",
+    "test:e2e": "node tools/playwright.mjs test",
+    "test:e2e:headed": "npm run test:e2e -- --headed",
+    "test:e2e:ui": "npm run test:e2e -- --ui",
+    "test:e2e:report": "node tools/playwright.mjs show-report playwright-report",
+    "playwright:install": "node tools/playwright.mjs install chromium",
+    "test": "node --test tests/*.test.mjs",
+    "check:public": "node tools/check-public-files.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
